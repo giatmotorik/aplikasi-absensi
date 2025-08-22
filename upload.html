@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Uploader Data Siswa ke Firestore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <h1 class="text-2xl font-bold mb-4">Uploader Data Siswa</h1>
+        <p class="text-gray-600 mb-6">Tekan tombol untuk mengunggah data siswa ke Firestore.</p>
+        <button id="uploadButton" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">Mulai Proses Upload</button>
+        <div id="status" class="mt-6 text-gray-700"></div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, writeBatch, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        const firebaseConfig = {
+          apiKey: "AIzaSyCtirvR6lrdjlS7U2AaASGItX43EJfAcRY",
+          authDomain: "absensi-giat-motorik.firebaseapp.com",
+          projectId: "absensi-giat-motorik",
+          storageBucket: "absensi-giat-motorik.appspot.com",
+          messagingSenderId: "364312865539",
+          appId: "1:364312865539:web:ab84ef3ee858cc2c39d736"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const studentsData = [
+            {nama: "Nisrina Hooriya Adhiharna", kelas: "1A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81324023221", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Kayfa Sabiya Palito", kelas: "1B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "811240420", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Khazeva Mecca Adeline", kelas: "1B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81573863390", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Arsyila Farzana Ahmad", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85659049122", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Clemira Avicenna Hifzhillah", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "8176494206", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Daffa Yuwan Al Fatih", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85793137380", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Keizora Dwishaputri Ramadhine", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "811233430700", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Radit Rafaeyza Muriel", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8987757707", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Rezvan Abrisam Al Faraz", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85719975620", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Zayn Zavier Zulfikar", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81224370886", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Damishqui Khalifah Hafiyyan", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81214934684", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Auzan Shaquille Fathan", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8112098899", cabang: "Renang", foto: "https://iili.io/FytZUgt.jpg", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Muhammad Adzril Baihaqi Prabowo", kelas: "2B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8129487531", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Aruna Sabia Kalani", kelas: "2B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81220404000", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Annisa Daniya Jinan", kelas: "2B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81220000584", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Fayra Zafina Arsyila", kelas: "2C", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "82320405584", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Kiana Rizkia Aleanri", kelas: "2C", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81320522944", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Muhammad Faiq Artanabil Abqari", kelas: "2D", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81321046548", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Radhwa Maiza A", kelas: "2D", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "82129258815", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Gemintang Senja Adiraya", kelas: "2D", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81220041704", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Khairayya Yumna Suria", kelas: "2D", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85221001982", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Jericho alvarendra hakim", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81220360266", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Kirey issaura medina", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85720007006", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Fareeq Karsa Gibran ar Rachman", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "82115070559", cabang: "Renang", foto: "https://iili.io/FytZrdX.jpg", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Zarvinia Franariz Granirtha", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85721560685", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Kekira Manha Wirasenjaya", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81224004082", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Zellea Aderi Manessa", kelas: "3C", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81394398507", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Alya Shakila Trisnagangga", kelas: "4A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "82240388070", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Hanum Naira Dyefa", kelas: "4A", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81380923648", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Innara aditha oktaviana", kelas: "4B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85724990617", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Ghizela Nadia Al Haqq", kelas: "4C", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "8129487531", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Aldebaran Luxa JPW", kelas: "4C", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85624108355", cabang: "Renang", foto: "https://iili.io/FytZS1I.jpg", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Dika Fairuz Agha Wijaya", kelas: "5A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85292292264", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Ozil Rafaeyza Muriel", kelas: "5A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8987757707", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Almaqhvira Ayunindya Kirana", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "85222399340", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Ghaniya Alija Arver Kahzam", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81809259302", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Mikayla bilqis azzahra", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "81221662488", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Nadiva Zahra Diraputri", kelas: "6B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "89644522445", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Muhammad Sultan Adzka Prabowo", kelas: "6C", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8129487531", cabang: "Renang", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Fathi Ali Shakiel", kelas: "2A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81360828828", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Malayeka Hasna Aimi Nusaibah Habibina", kelas: "2B", sekolah: "SD Ashfiya", jenisKelamin: "Perempuan", whatsapp: "87825921993", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Bima Zyandru Nuzuludin", kelas: "2C", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81281918822", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Elfathan Kelana Dhiarasy", kelas: "2D", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81320796889", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Arsakha Virendra Marhadi", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8562122330", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Azmi Raihan", kelas: "3B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8112271000", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Arfandhyasta Zavier Mahardika", kelas: "4A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81515127180", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Nathan Akbar Putra Novianto", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81214708375", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Bilfaqih Muhammad Zhafran", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "8122442564", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Sakhi M. Fawwaz", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "89690369037", cabang: "Bulutangkis", foto: "https://iili.io/FytZksp.jpg", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Wikasatrian Isyraf P.A", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "81224796564", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Muhammad Zhafran Alvaronizam", kelas: "5B", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85294170654", cabang: "Bulutangkis", foto: "", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"},
+            {nama: "Zaky Apriza Putra Zailani", kelas: "6A", sekolah: "SD Ashfiya", jenisKelamin: "Laki-laki", whatsapp: "85798079666", cabang: "Bulutangkis", foto: "https://iili.io/FytZeXR.jpg", capaian: "", pembayaran: "Belum", kehadiranHariIni: "belum"}
+        ];
+        document.getElementById('uploadButton').addEventListener('click', async () => {
+            const statusDiv = document.getElementById('status');
+            document.getElementById('uploadButton').disabled = true;
+            statusDiv.innerHTML = 'Mengunggah...';
+            try {
+                const batch = writeBatch(db);
+                studentsData.forEach(student => {
+                    batch.set(doc(collection(db, "students")), student);
+                });
+                await batch.commit();
+                statusDiv.innerHTML = `<p class="text-green-600 font-semibold">Selesai! ${studentsData.length} data berhasil diunggah.</p>`;
+            } catch (error) {
+                statusDiv.innerHTML = `<p class="text-red-600">Error: ${error.message}</p>`;
+                document.getElementById('uploadButton').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
